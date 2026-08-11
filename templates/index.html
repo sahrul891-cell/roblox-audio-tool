@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎵 Roblox Audio Tool</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e17;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d1525, #162035);
+            padding: 20px 40px;
+            border-bottom: 2px solid #1a2a45;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            background: linear-gradient(90deg, #00d4ff, #7b2dff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            background: #111827;
+            padding: 8px;
+            margin: 20px 40px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: #888;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #1a2a45, #1e3355);
+            color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .tab-btn:hover { color: #fff; }
+
+        .tab-content { display: none; padding: 0 40px 40px; }
+        .tab-content.active { display: block; }
+
+        .card {
+            background: linear-gradient(135deg, #111827, #162035);
+            border: 1px solid #1a2a45;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #00d4ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #00d4ff;
+            border-radius: 2px;
+        }
+
+        input[type="text"], input[type="password"], input[type="number"], input[type="url"] {
+            width: 100%;
+            padding: 14px 18px;
+            background: #0a0e17;
+            border: 1px solid #1a2a45;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus { border-color: #00d4ff; box-shadow: 0 0 10px rgba(0, 212, 255, 0.1); }
+
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #000;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4); }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #7b2dff, #5b1dcc);
+            color: #fff;
+            width: 100%;
+            padding: 18px;
+            font-size: 16px;
+        }
+        .btn-upload:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(123, 45, 255, 0.4); }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4444, #cc2222);
+            color: #fff;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00cc66, #009944);
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9900, #cc7700);
+            color: #000;
+        }
+
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        /* YouTube Section */
+        .yt-section {
+            display: flex;
+            gap: 10px;
+        }
+        .yt-section input { flex: 1; }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed #1a2a45;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: rgba(0, 212, 255, 0.02);
+        }
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+        }
+        .drop-zone p { color: #666; font-size: 14px; }
+        .drop-zone input { display: none; }
+
+        /* File List */
+        .file-list { margin-top: 16px; }
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #0a0e17;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #00d4ff;
+        }
+        .file-item .name { font-weight: 600; font-size: 14px; }
+        .file-item .info { color: #666; font-size: 12px; }
+        .file-item .remove-btn {
+            background: none; border: none; color: #ff4444;
+            cursor: pointer; font-size: 18px; padding: 5px;
+        }
+
+        /* Audio Processor */
+        .processor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .slider-group { margin-bottom: 20px; }
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .slider-header label { color: #888; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .slider-header .value { color: #00d4ff; font-weight: 700; }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #1a2a45;
+            border-radius: 3px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #00d4ff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Presets */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .preset-btn {
+            padding: 14px;
+            background: #0a0e17;
+            border: 1px solid #1a2a45;
+            border-radius: 10px;
+            color: #e0e0e0;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .preset-btn:hover {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+        .preset-btn .preset-name { font-weight: 700; font-size: 14px; }
+        .preset-btn .preset-info { font-size: 11px; color: #00d4ff; margin-top: 4px; }
+
+        /* Export Buttons */
+        .export-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .export-btn {
+            padding: 16px;
+            border: 2px solid #1a2a45;
+            background: #0a0e17;
+            border-radius: 10px;
+            color: #fff;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            transition: all 0.3s;
+        }
+        .export-btn:hover, .export-btn.selected {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        /* Output Log */
+        .output-log {
+            background: #050810;
+            border: 1px solid #1a2a45;
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .log-success { color: #00cc66; }
+        .log-error { color: #ff4444; }
+        .log-warning { color: #ff9900; }
+        .log-info { color: #00d4ff; }
+        .log-copyright { color: #ff4444; font-weight: 700; background: rgba(255,68,68,0.1); padding: 4px 8px; border-radius: 4px; }
+
+        /* Waveform placeholder */
+        .waveform-container {
+            background: #0a0e17;
+            border: 1px solid #1a2a45;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Player Controls */
+        .player-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 16px;
+        }
+        .play-btn {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            border: none;
+            color: #000;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .play-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(0,212,255,0.5); }
+        .ctrl-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: #1a2a45;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Radio buttons */
+        .radio-group { display: flex; gap: 20px; margin-top: 8px; }
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: #ccc;
+        }
+        .radio-label input[type="radio"] { accent-color: #00d4ff; }
+
+        /* Auto Bypass */
+        .bypass-section {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .bypass-btn {
+            padding: 10px 16px;
+            border: 1px solid #1a2a45;
+            background: #0a0e17;
+            color: #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        .bypass-btn:hover { border-color: #ff9900; color: #ff9900; }
+        .bypass-btn.active { border-color: #ff9900; background: rgba(255,153,0,0.15); color: #ff9900; }
+
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            background: #0d1525;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #00cc66;
+        }
+
+        @media (max-width: 768px) {
+            .processor-grid { grid-template-columns: 1fr; }
+            .preset-grid { grid-template-columns: 1fr 1fr; }
+            .export-grid { grid-template-columns: 1fr 1fr; }
+            .tabs { margin: 10px; }
+            .tab-content { padding: 0 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎵 ROBLOX AUDIO TOOL</h1>
+        <div class="status-bar">
+            <div class="status-dot"></div>
+            <span style="font-size:12px; color:#00cc66;">Server Online</span>
+        </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('upload')">📁 Upload & Download</button>
+        <button class="tab-btn" onclick="switchTab('editor')">🎛️ Audio Editor</button>
+        <button class="tab-btn" onclick="switchTab('roblox')">🚀 Upload ke Roblox</button>
+        <button class="tab-btn" onclick="switchTab('output')">📋 Output Log</button>
+    </div>
+
+    <!-- TAB 1: UPLOAD & DOWNLOAD -->
+    <div id="tab-upload" class="tab-content active">
+        <!-- YouTube Download -->
+        <div class="card">
+            <div class="card-title">YouTube Download</div>
+            <div class="yt-section">
+                <input type="url" id="ytUrl" placeholder="Paste link YouTube di sini...">
+                <button class="btn btn-primary" onclick="downloadYoutube()" id="ytBtn">⬇️ DOWNLOAD</button>
+            </div>
+            <p style="margin-top:10px; font-size:12px; color:#666;">
+                Otomatis convert ke MP3. Maks 6 menit untuk upload Roblox.
+            </p>
+        </div>
+
+        <!-- File Upload -->
+        <div class="card">
+            <div class="card-title">Upload File Lokal</div>
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <p>📂 Klik di sini atau drag & drop file musik</p>
+                <p style="margin-top:8px; font-size:12px;">.mp3, .ogg, .wav</p>
+                <input type="file" id="fileInput" multiple accept=".mp3,.ogg,.wav">
+            </div>
+        </div>
+
+        <!-- File List -->
+        <div class="card">
+            <div class="card-title">File List</div>
+            <div class="file-list" id="fileList">
+                <p style="color:#666; text-align:center;">Belum ada file. Upload atau download dulu.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: AUDIO EDITOR -->
+    <div id="tab-editor" class="tab-content">
+        <!-- Select File to Edit -->
+        <div class="card">
+            <div class="card-title">Pilih File untuk Edit</div>
+            <select id="editFileSelect" style="width:100%; padding:14px; background:#0a0e17; border:1px solid #1a2a45; border-radius:10px; color:#fff; font-size:14px;">
+                <option value="">-- Pilih file --</option>
+            </select>
+        </div>
+
+        <!-- Auto Bypass -->
+        <div class="card">
+            <div class="card-title" style="color:#ff9900;">⚡ Auto Bypass Copyright</div>
+            <p style="font-size:13px; color:#888; margin-bottom:12px;">Otomatis ubah audio agar lolos copyright Roblox</p>
+            <div class="bypass-section">
+                <button class="bypass-btn" onclick="applyBypass('auto')">⚡ AUTO BYPASS<br><small>Recommended</small></button>
+                <button class="bypass-btn" onclick="applyBypass('2x')">2x Speed<br><small>Speed only</small></button>
+                <button class="bypass-btn" onclick="applyBypass('1.5x')">1.5x Speed<br><small>Moderate</small></button>
+                <button class="bypass-btn" onclick="applyBypass('pitch3')">Pitch +3st<br><small>Pitch only</small></button>
+                <button class="bypass-btn" onclick="applyBypass('combo')">1.5x +2st<br><small>Speed + Pitch</small></button>
+            </div>
+        </div>
+
+        <!-- Waveform -->
+        <div class="card">
+            <div class="card-title">Waveform Preview</div>
+            <div class="waveform-container" id="waveform">
+                <p style="color:#666;">Pilih file untuk melihat waveform</p>
+            </div>
+            <div class="player-controls">
+                <button class="ctrl-btn" onclick="rewindAudio()">⏮</button>
+                <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+                <button class="ctrl-btn" onclick="stopAudio()">⏹</button>
+            </div>
+            <audio id="audioPlayer" style="display:none;"></audio>
+        </div>
+
+        <!-- Processor -->
+        <div class="processor-grid">
+            <div class="card">
+                <div class="card-title">🎛️ Audio Processor</div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label>Speed (Tempo)</label>
+                        <span class="value" id="speedValue">1.00x</span>
+                    </div>
+                    <input type="range" id="speedSlider" min="0.5" max="3.0" step="0.05" value="1.0" oninput="updateSlider('speed')">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label>Pitch (Semitones)</label>
+                        <span class="value" id="pitchValue">0 st</span>
+                    </div>
+                    <input type="range" id="pitchSlider" min="-12" max="12" step="1" value="0" oninput="updateSlider('pitch')">
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header">
+                        <label>Volume</label>
+                        <span class="value" id="volumeValue">100%</span>
+                    </div>
+                    <input type="range" id="volumeSlider" min="10" max="200" step="5" value="100" oninput="updateSlider('volume')">
+                </div>
+
+                <button class="btn btn-primary" style="width:100%;" onclick="processAudio()">🔧 PROCESS AUDIO</button>
+            </div>
+
+            <div>
+                <!-- Presets -->
+                <div class="card">
+                    <div class="card-title">🎯 Presets</div>
+                    <div class="preset-grid">
+                        <div class="preset-btn" onclick="applyPreset(1.25, 3, 100)">
+                            <div class="preset-name">Nightcore</div>
+                            <div class="preset-info">1.25x / +3st</div>
+                        </div>
+                        <div class="preset-btn" onclick="applyPreset(0.8, -2, 100)">
+                            <div class="preset-name">Slowed</div>
+                            <div class="preset-info">0.8x / -2st</div>
+                        </div>
+                        <div class="preset-btn" onclick="applyPreset(1.0, 7, 100)">
+                            <div class="preset-name">Chipmunk</div>
+                            <div class="preset-info">1x / +7st</div>
+                        </div>
+                        <div class="preset-btn" onclick="applyPreset(1.0, -5, 100)">
+                            <div class="preset-name">Deep</div>
+                            <div class="preset-info">1x / -5st</div>
+                        </div>
+                        <div class="preset-btn" onclick="applyPreset(0.7, -3, 100)">
+                            <div class="preset-name">Vaporwave</div>
+                            <div class="preset-info">0.7x / -3st</div>
+                        </div>
+                        <div class="preset-btn" onclick="applyPreset(1.0, 0, 100)">
+                            <div class="preset-name">Reset</div>
+                            <div class="preset-info">1x / 0st</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export -->
+                <div class="card">
+                    <div class="card-title">📦 Export</div>
+                    <div class="export-grid">
+                        <div class="export-btn" onclick="selectFormat('mp3')" id="fmt-mp3">MP3</div>
+                        <div class="export-btn selected" onclick="selectFormat('ogg')" id="fmt-ogg">OGG</div>
+                        <div class="export-btn" onclick="selectFormat('wav')" id="fmt-wav">WAV</div>
+                    </div>
+                    <button class="btn btn-upload" onclick="exportAudio()">⬇️ EXPORT & DOWNLOAD</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: UPLOAD KE ROBLOX -->
+    <div id="tab-roblox" class="tab-content">
+        <div class="card">
+            <div class="card-title">🔑 Roblox API Settings</div>
+            <div class="input-group">
+                <label>Open Cloud API Key</label>
+                <input type="password" id="apiKey" placeholder="Paste API Key di sini...">
+            </div>
+            <div class="input-group">
+                <label>Upload Sebagai</label>
+                <div class="radio-group">
+                    <label class="radio-label"><input type="radio" name="creatorType" value="user" checked> User (Akun Pribadi)</label>
+                    <label class="radio-label"><input type="radio" name="creatorType" value="group"> Group</label>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>User ID / Group ID</label>
+                <input type="text" id="creatorId" placeholder="Contoh: 1234567890">
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">📁 Files yang akan diupload</div>
+            <div id="robloxFileList">
+                <p style="color:#666; text-align:center;">Belum ada file. Upload atau process file dulu di tab sebelumnya.</p>
+            </div>
+        </div>
+
+        <button class="btn btn-upload" onclick="uploadToRoblox()">🚀 UPLOAD SEMUA KE ROBLOX</button>
+    </div>
+
+    <!-- TAB 4: OUTPUT LOG -->
+    <div id="tab-output" class="tab-content">
+        <div class="card">
+            <div class="card-title">📋 Output Log</div>
+            <div class="output-log" id="outputLog">
+                <div class="log-info">✅ Tool siap digunakan. Upload file atau download dari YouTube untuk memulai.</div>
+            </div>
+        </div>
+        <div style="margin-top:10px;">
+            <button class="btn btn-danger" onclick="clearLog()">🗑️ Clear Log</button>
+            <button class="btn btn-warning" onclick="cleanupFiles()" style="margin-left:10px;">🧹 Hapus File Temporary</button>
+        </div>
+    </div>
+
+    <script>
+        // ===================== STATE =====================
+        let uploadedFiles = [];
+        let processedFiles = [];
+        let currentAudio = null;
+        let isPlaying = false;
+        let selectedFormat = 'ogg';
+        let audioPlayer = document.getElementById('audioPlayer');
+
+        // ===================== TABS =====================
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tab === 'roblox') updateRobloxFileList();
+            if (tab === 'editor') updateEditSelect();
+        }
+
+        // ===================== LOGGING =====================
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('outputLog');
+            const div = document.createElement('div');
+            div.className = 'log-' + type;
+            
+            const time = new Date().toLocaleTimeString();
+            div.innerHTML = `[${time}] ${message}`;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('outputLog').innerHTML = '<div class="log-info">Log dibersihkan.</div>';
+        }
+
+        // ===================== YOUTUBE DOWNLOAD =====================
+        async function downloadYoutube() {
+            const url = document.getElementById('ytUrl').value.trim();
+            if (!url) { alert('Masukkan link YouTube!'); return; }
+
+            const btn = document.getElementById('ytBtn');
+            btn.textContent = '⏳ Downloading...';
+            btn.disabled = true;
+            addLog('🔄 Mengunduh dari YouTube: ' + url, 'info');
+
+            try {
+                const res = await fetch('/api/youtube-download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    uploadedFiles.push({
+                        filename: data.filename,
+                        original_name: 'YouTube - ' + url.substring(0, 40),
+                        duration: data.duration,
+                        file_size: data.file_size
+                    });
+                    updateFileList();
+                    addLog('✅ YouTube download berhasil! Durasi: ' + data.duration + 's', 'success');
+                } else {
+                    addLog('❌ YouTube download gagal: ' + data.error, 'error');
+                }
+            } catch (e) {
+                addLog('❌ Error: ' + e.message, 'error');
+            }
+
+            btn.textContent = '⬇️ DOWNLOAD';
+            btn.disabled = false;
+            document.getElementById('ytUrl').value = '';
+        }
+
+        // ===================== FILE UPLOAD =====================
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+        async function handleFiles(files) {
+            const formData = new FormData();
+            for (let f of files) formData.append('file', f);
+
+            addLog('🔄 Mengupload ' + files.length + ' file...', 'info');
+
+            try {
+                const res = await fetch('/api/upload-file', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.success) {
+                    data.files.forEach(f => {
+                        if (!f.error) {
+                            uploadedFiles.push(f);
+                            addLog('✅ File uploaded: ' + f.original_name + ' (' + f.duration + 's)', 'success');
+                        } else {
+                            addLog('❌ Gagal: ' + f.original_name + ' - ' + f.error, 'error');
+                        }
+                    });
+                    updateFileList();
+                }
+            } catch (e) {
+                addLog('❌ Upload error: ' + e.message, 'error');
+            }
+        }
+
+        function updateFileList() {
+            const list = document.getElementById('fileList');
+            if (uploadedFiles.length === 0 && processedFiles.length === 0) {
+                list.innerHTML = '<p style="color:#666; text-align:center;">Belum ada file.</p>';
+                return;
+            }
+
+            let html = '';
+            [...uploadedFiles, ...processedFiles].forEach((f, i) => {
+                const size = f.file_size ? (f.file_size / 1024 / 1024).toFixed(2) + ' MB' : '';
+                const name = f.original_name || f.filename;
+                html += `
+                    <div class="file-item">
+                        <div>
+                            <div class="name">🎵 ${name}</div>
+                            <div class="info">${f.duration || '?'}s • ${size} • ${f.filename}</div>
+                        </div>
+                        <button class="remove-btn" onclick="removeFile(${i})">✕</button>
+                    </div>`;
+            });
+            list.innerHTML = html;
+            updateEditSelect();
+        }
+
+        function removeFile(index) {
+            const all = [...uploadedFiles, ...processedFiles];
+            if (index < uploadedFiles.length) {
+                uploadedFiles.splice(index, 1);
+            } else {
+                processedFiles.splice(index - uploadedFiles.length, 1);
+            }
+            updateFileList();
+        }
+
+        // ===================== AUDIO EDITOR =====================
+        function updateEditSelect() {
+            const sel = document.getElementById('editFileSelect');
+            sel.innerHTML = '<option value="">-- Pilih file --</option>';
+            [...uploadedFiles, ...processedFiles].forEach(f => {
+                sel.innerHTML += `<option value="${f.filename}">${f.original_name || f.filename} (${f.duration}s)</option>`;
+            });
+        }
+
+        function updateSlider(type) {
+            if (type === 'speed') {
+                document.getElementById('speedValue').textContent = parseFloat(document.getElementById('speedSlider').value).toFixed(2) + 'x';
+            } else if (type === 'pitch') {
+                const v = document.getElementById('pitchSlider').value;
+                document.getElementById('pitchValue').textContent = (v > 0 ? '+' : '') + v + ' st';
+            } else {
+                document.getElementById('volumeValue').textContent = document.getElementById('volumeSlider').value + '%';
+            }
+        }
+
+        function applyPreset(speed, pitch, volume) {
+            document.getElementById('speedSlider').value = speed;
+            document.getElementById('pitchSlider').value = pitch;
+            document.getElementById('volumeSlider').value = volume;
+            updateSlider('speed');
+            updateSlider('pitch');
+            updateSlider('volume');
+            addLog(`🎯 Preset diterapkan: Speed ${speed}x, Pitch ${pitch > 0 ? '+' : ''}${pitch}st, Volume ${volume}%`, 'info');
+        }
+
+        function applyBypass(type) {
+            switch(type) {
+                case 'auto': applyPreset(1.25, 3, 100); break;
+                case '2x': applyPreset(2.0, 0, 100); break;
+                case '1.5x': applyPreset(1.5, 0, 100); break;
+                case 'pitch3': applyPreset(1.0, 3, 100); break;
+                case 'combo': applyPreset(1.5, 2, 100); break;
+            }
+            addLog('⚡ Auto Bypass mode: ' + type, 'warning');
+        }
+
+        async function processAudio() {
+            const filename = document.getElementById('editFileSelect').value;
+            if (!filename) { alert('Pilih file dulu!'); return; }
+
+            const speed = document.getElementById('speedSlider').value;
+            const pitch = document.getElementById('pitchSlider').value;
+            const volume = document.getElementById('volumeSlider').value;
+
+            addLog(`🔧 Processing: Speed ${speed}x, Pitch ${pitch}st, Volume ${volume}%...`, 'info');
+
+            try {
+                const res = await fetch('/api/process-audio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename, speed, pitch, volume })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    processedFiles.push({
+                        filename: data.processed_filename,
+                        original_name: `[Processed] ${filename}`,
+                        duration: data.duration,
+                        file_size: data.file_size
+                    });
+                    updateFileList();
+                    addLog('✅ Audio processed! Durasi: ' + data.duration + 's', 'success');
+                    
+                    // Auto update player
+                    audioPlayer.src = '/api/play/' + data.processed_filename;
+                } else {
+                    addLog('❌ Processing gagal: ' + data.error, 'error');
+                }
+            } catch (e) {
+                addLog('❌ Error: ' + e.message, 'error');
+            }
+        }
+
+        // ===================== PLAYER =====================
+        function togglePlay() {
+            const filename = document.getElementById('editFileSelect').value;
+            if (!filename && !audioPlayer.src) { alert('Pilih file dulu!'); return; }
+
+            if (!audioPlayer.src || audioPlayer.src.indexOf(filename) === -1) {
+                audioPlayer.src = '/api/play/' + filename;
+            }
+
+            if (isPlaying) {
+                audioPlayer.pause();
+                document.getElementById('playBtn').textContent = '▶';
+            } else {
+                audioPlayer.play();
+                document.getElementById('playBtn').textContent = '⏸';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function rewindAudio() { audioPlayer.currentTime = 0; }
+        function stopAudio() {
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶';
+        }
+
+        audioPlayer.addEventListener('ended', () => {
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶';
+        });
+
+        // ===================== EXPORT =====================
+        function selectFormat(fmt) {
+            selectedFormat = fmt;
+            document.querySelectorAll('.export-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('fmt-' + fmt).classList.add('selected');
+        }
+
+        async function exportAudio() {
+            const filename = document.getElementById('editFileSelect').value;
+            if (!filename) { alert('Pilih file dulu!'); return; }
+
+            addLog('📦 Exporting sebagai .' + selectedFormat + '...', 'info');
+
+            try {
+                const res = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename, format: selectedFormat })
+                });
+                
+                if (res.ok) {
+                    const blob = await res.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `audio_export.${selectedFormat}`;
+                    a.click();
+                    addLog('✅ Export berhasil! File terdownload.', 'success');
+                } else {
+                    const data = await res.json();
+                    addLog('❌ Export gagal: ' + data.error, 'error');
+                }
+            } catch (e) {
+                addLog('❌ Error: ' + e.message, 'error');
+            }
+        }
+
+        // ===================== ROBLOX UPLOAD =====================
+        function updateRobloxFileList() {
+            const list = document.getElementById('robloxFileList');
+            const allFiles = [...uploadedFiles, ...processedFiles];
+            
+            if (allFiles.length === 0) {
+                list.innerHTML = '<p style="color:#666; text-align:center;">Belum ada file.</p>';
+                return;
+            }
+
+            let html = '';
+            allFiles.forEach(f => {
+                const name = f.original_name || f.filename;
+                html += `
+                    <div class="file-item">
+                        <div>
+                            <div class="name">🎵 ${name}</div>
+                            <div class="info">${f.duration || '?'}s • ${f.filename}</div>
+                        </div>
+                        <span style="color:#00d4ff;">✓ Ready</span>
+                    </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        async function uploadToRoblox() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const creatorId = document.getElementById('creatorId').value.trim();
+            const creatorType = document.querySelector('input[name="creatorType"]:checked').value;
+
+            if (!apiKey || !creatorId) { alert('Isi API Key dan Creator ID!'); return; }
+
+            const allFiles = [...uploadedFiles, ...processedFiles];
+            if (allFiles.length === 0) { alert('Belum ada file untuk diupload!'); return; }
+
+            const filenames = allFiles.map(f => f.filename);
+
+            addLog('🚀 Memulai upload ' + filenames.length + ' file ke Roblox...', 'info');
+
+            // Switch to output tab
+            switchTab('output');
+            document.querySelectorAll('.tab-btn')[3].classList.add('active');
+
+            try {
+                const res = await fetch('/api/upload-roblox', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: apiKey, creator_id: creatorId, creator_type: creatorType, filenames })
+                });
+                const data = await res.json();
+
+                if (data.results) {
+                    data.results.forEach(r => {
+                        if (r.status === 'success') {
+                            addLog('✅ ' + r.message, 'success');
+                        } else if (r.status === 'copyright' || r.status === 'moderated') {
+                            addLog('🚫 ' + r.filename + ': ' + r.message, 'copyright');
+                        } else if (r.status === 'rate_limit') {
+                            addLog('⏰ ' + r.message, 'warning');
+                        } else if (r.status === 'pending') {
+                            addLog('⏳ ' + r.message, 'warning');
+                        } else {
+                            addLog('❌ ' + r.filename + ': ' + r.message, 'error');
+                        }
+                    });
+                    addLog('🎉 Upload selesai!', 'info');
+                } else if (data.error) {
+                    addLog('❌ Error: ' + data.error, 'error');
+                }
+            } catch (e) {
+                addLog('❌ Error: ' + e.message, 'error');
+            }
+        }
+
+        // ===================== CLEANUP =====================
+        async function cleanupFiles() {
+            if (!confirm('Hapus semua file temporary?')) return;
+            try {
+                await fetch('/api/cleanup', { method: 'POST' });
+                uploadedFiles = [];
+                processedFiles = [];
+                updateFileList();
+                addLog('🧹 Semua file temporary dihapus.', 'info');
+            } catch (e) {
+                addLog('❌ Error: ' + e.message, 'error');
+            }
+        }
+    </script>
+</body>
+</html>
