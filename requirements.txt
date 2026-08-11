@@ -1,0 +1,7 @@
+flask==3.0.0
+flask-socketio==5.3.6
+rblx-open-cloud==2.3.0
+pydub==0.25.1
+yt-dlp==2024.11.4
+gunicorn==21.2.0
+eventlet==0.35.2

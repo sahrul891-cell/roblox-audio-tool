@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+uploads/
+processed/
+.env
+venv/
+*.mp3
+*.ogg
+*.wav
